@@ -1,0 +1,97 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  parseInteiro,
+  parseKm,
+  topArtilheiros,
+  topAssistentes,
+  topGoleiros,
+  type JogadorTotais,
+} from "@/lib/racha";
+
+function jogador(p: Partial<JogadorTotais> & { nome: string }): JogadorTotais {
+  return {
+    id: p.nome,
+    posicao: "Atacante",
+    ativo: true,
+    partidas: 1,
+    gols: 0,
+    assistencias: 0,
+    faltas: 0,
+    km_percorridos: 0,
+    gols_sofridos: 0,
+    defesas_dificeis: 0,
+    ...p,
+  };
+}
+
+describe("ranking de artilheiros", () => {
+  it("mostra os tres com mais gols acumulados, do maior para o menor", () => {
+    const top = topArtilheiros([
+      jogador({ nome: "A", gols: 2 }),
+      jogador({ nome: "B", gols: 9 }),
+      jogador({ nome: "C", gols: 5 }),
+      jogador({ nome: "D", gols: 7 }),
+    ]);
+    expect(top.map((j) => j.nome)).toEqual(["B", "D", "C"]);
+  });
+
+  it("jogadores inativos nao aparecem no ranking", () => {
+    const top = topArtilheiros([
+      jogador({ nome: "Inativo", gols: 50, ativo: false }),
+      jogador({ nome: "Ativo", gols: 1 }),
+    ]);
+    expect(top.map((j) => j.nome)).toEqual(["Ativo"]);
+  });
+});
+
+describe("ranking de assistencias", () => {
+  it("e independente dos gols", () => {
+    const top = topAssistentes([
+      jogador({ nome: "Goleador", gols: 20, assistencias: 1 }),
+      jogador({ nome: "Garcom", gols: 0, assistencias: 8 }),
+    ]);
+    expect(top.map((j) => j.nome)).toEqual(["Garcom", "Goleador"]);
+  });
+});
+
+describe("ranking de goleiros", () => {
+  it("ordena pelo menor total de gols sofridos e considera so goleiros", () => {
+    const top = topGoleiros([
+      jogador({ nome: "G1", posicao: "Goleiro", gols_sofridos: 10, partidas: 5 }),
+      jogador({ nome: "G2", posicao: "Goleiro", gols_sofridos: 4, partidas: 5 }),
+      jogador({ nome: "Zagueiro", posicao: "Zagueiro", gols_sofridos: 0, partidas: 5 }),
+    ]);
+    expect(top.map((j) => j.nome)).toEqual(["G2", "G1"]);
+  });
+
+  it("ignora goleiros sem nenhuma partida registrada", () => {
+    const top = topGoleiros([
+      jogador({ nome: "Sem jogo", posicao: "Goleiro", partidas: 0 }),
+      jogador({ nome: "Com jogo", posicao: "Goleiro", partidas: 1, gols_sofridos: 3 }),
+    ]);
+    expect(top.map((j) => j.nome)).toEqual(["Com jogo"]);
+  });
+
+  it("no empate, vence a menor media de gols sofridos por partida", () => {
+    const top = topGoleiros([
+      jogador({ nome: "Poucos jogos", posicao: "Goleiro", gols_sofridos: 6, partidas: 2 }),
+      jogador({ nome: "Muitos jogos", posicao: "Goleiro", gols_sofridos: 6, partidas: 6 }),
+    ]);
+    expect(top.map((j) => j.nome)).toEqual(["Muitos jogos", "Poucos jogos"]);
+  });
+});
+
+describe("lancamento de numeros", () => {
+  it("nao aceita numeros negativos", () => {
+    expect(parseInteiro("-1")).toBeNull();
+    expect(parseKm("-2,5")).toBeNull();
+  });
+
+  it("quilometros aceitam casas decimais, gols nao", () => {
+    expect(parseKm("5,75")).toBe(5.75);
+    expect(parseKm("4.2")).toBe(4.2);
+    expect(parseInteiro("1.5")).toBeNull();
+    expect(parseInteiro("3")).toBe(3);
+  });
+});

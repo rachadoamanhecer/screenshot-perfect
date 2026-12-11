@@ -10,33 +10,148 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as RankingsRouteImport } from './routes/rankings'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedRegistrarPartidaRouteImport } from './routes/_authenticated/registrar-partida'
+import { Route as JogadoresIndexRouteImport } from './routes/jogadores.index'
+import { Route as JogadoresIdRouteImport } from './routes/jogadores.$id'
+import { Route as PartidasIndexRouteImport } from './routes/partidas.index'
+import { Route as PartidasIdRouteImport } from './routes/partidas.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RankingsRoute = RankingsRouteImport.update({
+  id: '/rankings',
+  path: '/rankings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedRegistrarPartidaRoute =
+  AuthenticatedRegistrarPartidaRouteImport.update({
+    id: '/registrar-partida',
+    path: '/registrar-partida',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const JogadoresIndexRoute = JogadoresIndexRouteImport.update({
+  id: '/jogadores/',
+  path: '/jogadores/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JogadoresIdRoute = JogadoresIdRouteImport.update({
+  id: '/jogadores/$id',
+  path: '/jogadores/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PartidasIndexRoute = PartidasIndexRouteImport.update({
+  id: '/partidas/',
+  path: '/partidas/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PartidasIdRoute = PartidasIdRouteImport.update({
+  id: '/partidas/$id',
+  path: '/partidas/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/rankings': typeof RankingsRoute
+  '/admin': typeof AuthenticatedAdminRoute
+  '/registrar-partida': typeof AuthenticatedRegistrarPartidaRoute
+  '/jogadores/$id': typeof JogadoresIdRoute
+  '/partidas/$id': typeof PartidasIdRoute
+  '/jogadores/': typeof JogadoresIndexRoute
+  '/partidas/': typeof PartidasIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/rankings': typeof RankingsRoute
+  '/admin': typeof AuthenticatedAdminRoute
+  '/registrar-partida': typeof AuthenticatedRegistrarPartidaRoute
+  '/jogadores/$id': typeof JogadoresIdRoute
+  '/partidas/$id': typeof PartidasIdRoute
+  '/jogadores': typeof JogadoresIndexRoute
+  '/partidas': typeof PartidasIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/rankings': typeof RankingsRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/_authenticated/registrar-partida': typeof AuthenticatedRegistrarPartidaRoute
+  '/jogadores/$id': typeof JogadoresIdRoute
+  '/partidas/$id': typeof PartidasIdRoute
+  '/jogadores/': typeof JogadoresIndexRoute
+  '/partidas/': typeof PartidasIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/rankings'
+    | '/admin'
+    | '/registrar-partida'
+    | '/jogadores/$id'
+    | '/partidas/$id'
+    | '/jogadores/'
+    | '/partidas/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/auth'
+    | '/rankings'
+    | '/admin'
+    | '/registrar-partida'
+    | '/jogadores/$id'
+    | '/partidas/$id'
+    | '/jogadores'
+    | '/partidas'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/rankings'
+    | '/_authenticated/admin'
+    | '/_authenticated/registrar-partida'
+    | '/jogadores/$id'
+    | '/partidas/$id'
+    | '/jogadores/'
+    | '/partidas/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
+  RankingsRoute: typeof RankingsRoute
+  JogadoresIdRoute: typeof JogadoresIdRoute
+  PartidasIdRoute: typeof PartidasIdRoute
+  JogadoresIndexRoute: typeof JogadoresIndexRoute
+  PartidasIndexRoute: typeof PartidasIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +163,94 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rankings': {
+      id: '/rankings'
+      path: '/rankings'
+      fullPath: '/rankings'
+      preLoaderRoute: typeof RankingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/registrar-partida': {
+      id: '/_authenticated/registrar-partida'
+      path: '/registrar-partida'
+      fullPath: '/registrar-partida'
+      preLoaderRoute: typeof AuthenticatedRegistrarPartidaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/jogadores/': {
+      id: '/jogadores/'
+      path: '/jogadores'
+      fullPath: '/jogadores/'
+      preLoaderRoute: typeof JogadoresIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jogadores/$id': {
+      id: '/jogadores/$id'
+      path: '/jogadores/$id'
+      fullPath: '/jogadores/$id'
+      preLoaderRoute: typeof JogadoresIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/partidas/': {
+      id: '/partidas/'
+      path: '/partidas'
+      fullPath: '/partidas/'
+      preLoaderRoute: typeof PartidasIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/partidas/$id': {
+      id: '/partidas/$id'
+      path: '/partidas/$id'
+      fullPath: '/partidas/$id'
+      preLoaderRoute: typeof PartidasIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+  AuthenticatedRegistrarPartidaRoute: typeof AuthenticatedRegistrarPartidaRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+  AuthenticatedRegistrarPartidaRoute: AuthenticatedRegistrarPartidaRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
+  RankingsRoute: RankingsRoute,
+  JogadoresIdRoute: JogadoresIdRoute,
+  PartidasIdRoute: PartidasIdRoute,
+  JogadoresIndexRoute: JogadoresIndexRoute,
+  PartidasIndexRoute: PartidasIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

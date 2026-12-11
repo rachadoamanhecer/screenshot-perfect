@@ -28,3 +28,13 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- All ranking, parsing and formatting rules live in `src/lib/racha.ts` (pure, tested in `src/test/racha.test.ts`); pages never re-implement them. Why: one place decides who appears on a podium.
+- Totals are never stored: they come from the `totais_jogadores` and `resumo_partidas` database views over `estatisticas_partida`. Why: editing an old match must recalculate everything automatically.
+- Public pages read through server functions in `src/lib/racha.functions.ts` (publishable-key client, anonymous read policies); admin writes go from the browser client and are enforced by row-level security with `has_role`. Why: no admin credential ever reaches the browser.
+- A match and all its stat lines are saved atomically with the `salvar_partida` database function. Why: a half-saved match would corrupt totals.
+- Every query key starts with `"racha"`; after any write invalidate `RACHA_KEY`. Why: all pages and rankings depend on the same stat lines.
+- Admin role lives in `public.user_roles`; the first account to sign in claims it through `registrar_acesso()`. `perfis.nivel_acesso` is informational only and never used for permission checks.
+- UI copy is Brazilian Portuguese; database tables and columns use the Portuguese names from the owner's spec.
