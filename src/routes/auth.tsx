@@ -76,7 +76,7 @@ function Auth() {
 
   return (
     <main className="mx-auto flex max-w-sm flex-col items-center px-4 py-16 text-center">
-      <BrandMark className="size-16 rounded-2xl" />
+      <BrandMark className="size-24" />
       <h1 className="mt-4 text-4xl font-bold uppercase leading-none">Administração</h1>
 
       {email ? (

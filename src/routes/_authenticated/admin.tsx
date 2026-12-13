@@ -172,7 +172,7 @@ function Admin() {
 
       <p className="mt-4 text-sm text-muted-foreground">
         Para corrigir uma partida antiga, abra-a no{" "}
-        <Link to="/partidas" className="font-medium text-primary underline">
+        <Link to="/partidas" className="font-medium text-foreground underline decoration-primary decoration-2">
           Histórico de Partidas
         </Link>{" "}
         e toque em “Editar lançamentos”.

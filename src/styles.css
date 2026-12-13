@@ -32,11 +32,6 @@
 @theme inline {
   --font-sans: "Barlow", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Barlow Condensed", "Barlow", ui-sans-serif, system-ui, sans-serif;
-  --color-pitch: var(--pitch);
-  --color-pitch-foreground: var(--pitch-foreground);
-  --color-sunrise: var(--sunrise);
-  --color-sunrise-glow: var(--sunrise-glow);
-  --color-sunrise-foreground: var(--sunrise-foreground);
   --color-gold: var(--gold);
   --color-silver: var(--silver);
   --color-bronze: var(--bronze);
@@ -85,55 +80,47 @@
 }
 
 :root {
+  /* Paleta do dono: branco #FFFFFF, amarelo #FFC928, cinza-claro #F2F2F2, cinza-medio #A6A6A6, preto #171717 */
   --radius: 0.75rem;
-  --background: oklch(0.975 0.012 85);
-  --foreground: oklch(0.21 0.035 160);
-  --card: oklch(0.995 0.005 85);
-  --card-foreground: oklch(0.21 0.035 160);
-  --popover: oklch(0.995 0.005 85);
-  --popover-foreground: oklch(0.21 0.035 160);
-  --primary: oklch(0.4 0.1 155);
-  --primary-foreground: oklch(0.985 0.01 85);
-  --secondary: oklch(0.94 0.02 90);
-  --secondary-foreground: oklch(0.27 0.05 160);
-  --muted: oklch(0.945 0.015 90);
-  --muted-foreground: oklch(0.47 0.03 160);
-  --accent: oklch(0.93 0.05 80);
-  --accent-foreground: oklch(0.27 0.05 160);
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.205 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.205 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.205 0 0);
+  --primary: oklch(0.862 0.168 88);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.961 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.961 0 0);
+  /* Um pouco mais escuro que o cinza-medio para o texto pequeno continuar legivel no branco. */
+  --muted-foreground: oklch(0.5 0 0);
+  --accent: oklch(0.961 0 0);
+  --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.55 0.22 27);
-  --destructive-foreground: oklch(0.985 0.01 85);
-  --border: oklch(0.89 0.02 90);
-  --input: oklch(0.86 0.02 90);
-  --ring: oklch(0.68 0.17 50);
-  --chart-1: oklch(0.4 0.1 155);
-  --chart-2: oklch(0.68 0.17 50);
-  --chart-3: oklch(0.55 0.12 240);
-  --chart-4: oklch(0.82 0.15 88);
-  --chart-5: oklch(0.55 0.2 20);
-  --sidebar: oklch(0.97 0.01 85);
-  --sidebar-foreground: oklch(0.21 0.035 160);
-  --sidebar-primary: oklch(0.4 0.1 155);
-  --sidebar-primary-foreground: oklch(0.985 0.01 85);
-  --sidebar-accent: oklch(0.94 0.02 90);
-  --sidebar-accent-foreground: oklch(0.27 0.05 160);
-  --sidebar-border: oklch(0.89 0.02 90);
-  --sidebar-ring: oklch(0.68 0.17 50);
+  --destructive-foreground: oklch(1 0 0);
+  --border: oklch(0.91 0 0);
+  --input: oklch(0.723 0 0);
+  --ring: oklch(0.862 0.168 88);
+  --chart-1: oklch(0.205 0 0);
+  --chart-2: oklch(0.862 0.168 88);
+  --chart-3: oklch(0.723 0 0);
+  --chart-4: oklch(0.68 0.11 55);
+  --chart-5: oklch(0.205 0 0);
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.205 0 0);
+  --sidebar-primary: oklch(0.862 0.168 88);
+  --sidebar-primary-foreground: oklch(0.205 0 0);
+  --sidebar-accent: oklch(0.961 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.91 0 0);
+  --sidebar-ring: oklch(0.862 0.168 88);
 
-  /* Racha do Amanhecer: campo ao nascer do sol */
-  --pitch: oklch(0.25 0.055 160);
-  --pitch-foreground: oklch(0.975 0.015 85);
-  --sunrise: oklch(0.7 0.18 48);
-  --sunrise-glow: oklch(0.86 0.16 88);
-  --sunrise-foreground: oklch(0.2 0.04 60);
-  --gold: oklch(0.83 0.15 88);
-  --silver: oklch(0.82 0.012 250);
+  --gold: oklch(0.862 0.168 88);
+  --silver: oklch(0.723 0 0);
   --bronze: oklch(0.68 0.11 55);
-  --medal-foreground: oklch(0.22 0.04 70);
-  --gradient-dawn:
-    radial-gradient(circle at 88% 135%, var(--sunrise-glow) 0%, var(--sunrise) 22%, transparent 58%),
-    linear-gradient(180deg, var(--pitch) 0%, oklch(0.3 0.07 158) 100%);
-  --gradient-sun: linear-gradient(135deg, var(--sunrise), var(--sunrise-glow));
-  --shadow-card: 0 10px 30px -18px color-mix(in oklab, var(--pitch) 55%, transparent);
+  --medal-foreground: oklch(0.205 0 0);
+  --shadow-card: 0 1px 2px oklch(0.205 0 0 / 0.05), 0 6px 16px -10px oklch(0.205 0 0 / 0.18);
 }
 
 .dark {
@@ -189,14 +176,6 @@
     font-family: var(--font-display);
     letter-spacing: 0.01em;
   }
-}
-
-@utility bg-dawn {
-  background: var(--gradient-dawn);
-}
-
-@utility bg-sun {
-  background: var(--gradient-sun);
 }
 
 /* Cores exigidas pela marca do Google para o botao de login. */

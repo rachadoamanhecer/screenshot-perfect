@@ -314,7 +314,7 @@ function Formulario({
         {jogadores.length === 0 ? (
           <p className="rounded-xl border bg-card p-10 text-center text-muted-foreground">
             Cadastre os jogadores na{" "}
-            <Link to="/admin" className="font-medium text-primary underline">
+            <Link to="/admin" className="font-medium text-foreground underline decoration-primary decoration-2">
               Administração
             </Link>{" "}
             antes de registrar uma partida.

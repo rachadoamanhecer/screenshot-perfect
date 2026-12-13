@@ -4,22 +4,22 @@ import { BrandMark } from "@/components/brand-mark";
 import { useAuth } from "@/hooks/use-auth";
 
 const linkClass =
-  "whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium text-pitch-foreground/75 transition-colors hover:bg-pitch-foreground/10 hover:text-pitch-foreground";
-const activeProps = { className: "bg-pitch-foreground/15 text-pitch-foreground" };
+  "whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-secondary";
+const activeProps = { className: "bg-primary text-primary-foreground hover:bg-primary" };
 
 export function SiteHeader() {
   const { isAdmin } = useAuth();
 
   return (
-    <header className="sticky top-0 z-40 bg-pitch text-pitch-foreground shadow-md">
+    <header className="sticky top-0 z-40 border-b bg-background text-foreground">
       <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-3 lg:flex-row lg:items-center lg:justify-between">
         <Link to="/" className="flex min-w-0 items-center gap-3">
-          <BrandMark className="size-10 shrink-0 rounded-xl ring-1 ring-pitch-foreground/20" />
+          <BrandMark className="size-14 shrink-0" />
           <span className="min-w-0">
             <span className="block truncate font-display text-2xl font-bold uppercase leading-none tracking-wide">
               Racha do Amanhecer
             </span>
-            <span className="block text-xs text-pitch-foreground/65">
+            <span className="block text-xs text-muted-foreground">
               Jogadores, partidas e rankings
             </span>
           </span>

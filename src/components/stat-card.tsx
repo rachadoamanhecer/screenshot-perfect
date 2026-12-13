@@ -13,9 +13,10 @@ export function StatCard({
 }) {
   return (
     <div className="relative overflow-hidden rounded-xl border bg-card p-4 shadow-card">
+      <span className="absolute inset-x-0 top-0 h-1 bg-primary" aria-hidden="true" />
       <div
         className={`mb-3 inline-flex size-9 items-center justify-center rounded-lg ${
-          destaque ? "bg-sun text-sunrise-foreground" : "bg-secondary text-primary"
+          destaque ? "bg-primary text-primary-foreground" : "bg-secondary text-foreground"
         }`}
       >
         <Icone className="size-5" aria-hidden="true" />

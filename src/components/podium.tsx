@@ -34,7 +34,7 @@ export function Podium({
   return (
     <section className="flex flex-col rounded-xl border bg-card p-5 shadow-card">
       <header className="mb-4 flex items-center gap-2">
-        <span className="inline-flex size-8 items-center justify-center rounded-lg bg-sun text-sunrise-foreground">
+        <span className="inline-flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
           <Icone className="size-4" aria-hidden="true" />
         </span>
         <h2 className="text-2xl font-bold uppercase leading-none">{titulo}</h2>

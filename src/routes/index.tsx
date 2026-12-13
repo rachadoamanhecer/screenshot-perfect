@@ -39,25 +39,24 @@ function Dashboard() {
 
   return (
     <>
-      <section className="bg-dawn text-pitch-foreground">
-        <div className="mx-auto max-w-6xl px-4 pb-16 pt-10 sm:pb-20 sm:pt-14">
-          <p className="text-sm font-medium uppercase tracking-[0.2em] text-sunrise-glow">
+      <section className="border-b bg-background">
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
+          <p className="inline-block rounded-full bg-primary px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-primary-foreground">
             Futebol semanal
           </p>
-          <h1 className="mt-2 max-w-2xl text-5xl font-bold uppercase leading-[0.95] sm:text-7xl">
+          <h1 className="mt-3 max-w-2xl text-5xl font-bold uppercase leading-[0.95] sm:text-7xl">
             Racha do Amanhecer
           </h1>
-          <p className="mt-3 max-w-md text-pitch-foreground/80">
+          <p className="mt-3 max-w-md text-muted-foreground">
             Todos os números somados desde o primeiro jogo. Nada é zerado.
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
-            <Button asChild className="bg-sun text-sunrise-foreground hover:opacity-90">
+            <Button asChild>
               <Link to="/rankings">Ver rankings</Link>
             </Button>
             <Button
               asChild
               variant="outline"
-              className="border-pitch-foreground/40 bg-transparent text-pitch-foreground hover:bg-pitch-foreground/10 hover:text-pitch-foreground"
             >
               <Link to="/jogadores">Jogadores</Link>
             </Button>
@@ -65,7 +64,7 @@ function Dashboard() {
         </div>
       </section>
 
-      <main className="mx-auto -mt-8 max-w-6xl px-4 pb-12">
+      <main className="mx-auto max-w-6xl px-4 pb-12 pt-8">
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
           <StatCard rotulo="Jogadores ativos" valor={String(ativos)} icone={Users} destaque />
           <StatCard rotulo="Partidas registradas" valor={String(totalPartidas)} icone={CalendarDays} />
