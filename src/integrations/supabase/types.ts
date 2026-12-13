@@ -85,26 +85,44 @@ export type Database = {
       }
       jogadores: {
         Row: {
+          apelido: string | null
           ativo: boolean
           created_at: string
+          foto_path: string | null
+          foto_url: string | null
           id: string
           nome: string
+          numero_camisa: number | null
+          pe_preferido: string | null
           posicao: string
+          user_id: string | null
         }
         ComputedFields: never
         Insert: {
+          apelido?: string | null
           ativo?: boolean
           created_at?: string
+          foto_path?: string | null
+          foto_url?: string | null
           id?: string
           nome: string
+          numero_camisa?: number | null
+          pe_preferido?: string | null
           posicao: string
+          user_id?: string | null
         }
         Update: {
+          apelido?: string | null
           ativo?: boolean
           created_at?: string
+          foto_path?: string | null
+          foto_url?: string | null
           id?: string
           nome?: string
+          numero_camisa?: number | null
+          pe_preferido?: string | null
           posicao?: string
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -188,17 +206,22 @@ export type Database = {
       }
       totais_jogadores: {
         Row: {
+          apelido: string | null
           assistencias: number | null
           ativo: boolean | null
           created_at: string | null
           defesas_dificeis: number | null
           faltas: number | null
+          foto_path: string | null
+          foto_url: string | null
           gols: number | null
           gols_sofridos: number | null
           id: string | null
           km_percorridos: number | null
           nome: string | null
+          numero_camisa: number | null
           partidas: number | null
+          pe_preferido: string | null
           posicao: string | null
         }
         ComputedFields: never

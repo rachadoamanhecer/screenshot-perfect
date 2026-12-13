@@ -8,6 +8,20 @@
       "when": 1797000570898,
       "tag": "0000_racha_do_amanhecer_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797159853563,
+      "tag": "0001_jogadores_foto_e_dados",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797159918571,
+      "tag": "0002_jogador_faz_proprio_cadastro",
+      "breakpoints": true
     }
   ]
 }
