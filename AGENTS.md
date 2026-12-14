@@ -37,4 +37,7 @@ use the editor.
 - A match and all its stat lines are saved atomically with the `salvar_partida` database function. Why: a half-saved match would corrupt totals.
 - Every query key starts with `"racha"`; after any write invalidate `RACHA_KEY`. Why: all pages and rankings depend on the same stat lines.
 - Admin role lives in `public.user_roles`; the first account to sign in claims it through `registrar_acesso()`. `perfis.nivel_acesso` is informational only and never used for permission checks.
+- `/_authenticated/*` needs any signed-in account; admin-only pages live under `/_authenticated/_admin/*`. Why: players sign in to manage their own registration.
+- Player rows: the admin writes any row; a signed-in account writes only the row whose `user_id` is its own, and the `jogadores_proteger_cadastro` trigger keeps `user_id` and `ativo` out of players' hands. Both forms save through `salvarJogador` in `src/lib/jogador-cadastro.ts` and share `JogadorCampos`.
+- Player photos live in the private `fotos-jogadores` bucket (public buckets are blocked in this workspace); store only `foto_path` and hand the browser signed URLs. `jogadores.foto_url` is deprecated and unused.
 - UI copy is Brazilian Portuguese; database tables and columns use the Portuguese names from the owner's spec.

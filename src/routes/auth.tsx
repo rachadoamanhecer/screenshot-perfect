@@ -7,14 +7,15 @@ import { BrandMark } from "@/components/brand-mark";
 import { Button } from "@/components/ui/button";
 import { useAuth, useSignOut } from "@/hooks/use-auth";
 import { lovable } from "@/integrations/lovable";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
       { title: "Entrar — Racha do Amanhecer" },
-      { name: "description", content: "Acesso do administrador do Racha do Amanhecer." },
+      { name: "description", content: "Entre para fazer seu cadastro de jogador no Racha do Amanhecer." },
       { property: "og:title", content: "Entrar — Racha do Amanhecer" },
-      { property: "og:description", content: "Acesso do administrador do Racha do Amanhecer." },
+      { property: "og:description", content: "Entre para fazer seu cadastro de jogador no Racha do Amanhecer." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
@@ -68,7 +69,8 @@ function Auth() {
         return;
       }
       if (result.redirected) return;
-      await navigate({ to: "/admin" });
+      const { data: admin } = await supabase.rpc("registrar_acesso");
+      await navigate({ to: admin === true ? "/admin" : "/meu-cadastro" });
     } finally {
       setEntrando(false);
     }
@@ -77,13 +79,13 @@ function Auth() {
   return (
     <main className="mx-auto flex max-w-sm flex-col items-center px-4 py-16 text-center">
       <BrandMark className="size-24" />
-      <h1 className="mt-4 text-4xl font-bold uppercase leading-none">Administração</h1>
+      <h1 className="mt-4 text-4xl font-bold uppercase leading-none">Entrar</h1>
 
       {email ? (
         <>
           <p className="mt-3 text-sm text-muted-foreground">
             Você entrou como <strong className="text-foreground">{email}</strong>.
-            {!isAdmin && " Esta conta não é a do administrador."}
+
           </p>
           <div className="mt-6 grid w-full gap-2">
             {isAdmin && (
@@ -91,6 +93,9 @@ function Auth() {
                 <Link to="/admin">Ir para a Administração</Link>
               </Button>
             )}
+            <Button asChild variant={isAdmin ? "outline" : "default"}>
+              <Link to="/meu-cadastro">Meu cadastro de jogador</Link>
+            </Button>
             <Button variant="outline" onClick={() => void sair()}>
               Sair
             </Button>
@@ -99,8 +104,8 @@ function Auth() {
       ) : (
         <>
           <p className="mt-3 text-sm text-muted-foreground">
-            Somente o administrador lança e corrige dados. Para consultar jogadores e rankings não
-            é preciso entrar.
+            Jogadores entram para fazer o próprio cadastro, com foto. O administrador entra para
+            lançar as partidas. Para consultar jogadores e rankings não é preciso entrar.
           </p>
           <div className="mt-6 grid w-full gap-2">
             <Button

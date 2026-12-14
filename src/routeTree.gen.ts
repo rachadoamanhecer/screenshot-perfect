@@ -13,6 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as RankingsRouteImport } from './routes/rankings'
+import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/_admin/route'
+import { Route as AuthenticatedMeuCadastroRouteImport } from './routes/_authenticated/meu-cadastro'
 import { Route as JogadoresIndexRouteImport } from './routes/jogadores.index'
 import { Route as JogadoresIdRouteImport } from './routes/jogadores.$id'
 import { Route as PartidasIndexRouteImport } from './routes/partidas.index'
@@ -39,6 +41,16 @@ const RankingsRoute = RankingsRouteImport.update({
   path: '/rankings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminRouteRoute = AuthenticatedAdminRouteRouteImport.update({
+  id: '/_admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedMeuCadastroRoute =
+  AuthenticatedMeuCadastroRouteImport.update({
+    id: '/meu-cadastro',
+    path: '/meu-cadastro',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const JogadoresIndexRoute = JogadoresIndexRouteImport.update({
   id: '/jogadores/',
   path: '/jogadores/',
@@ -60,21 +72,22 @@ const PartidasIdRoute = PartidasIdRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminAdminRoute = AuthenticatedAdminAdminRouteImport.update({
-  id: '/_admin/admin',
+  id: '/admin',
   path: '/admin',
-  getParentRoute: () => AuthenticatedRouteRoute,
+  getParentRoute: () => AuthenticatedAdminRouteRoute,
 } as any)
 const AuthenticatedAdminRegistrarPartidaRoute =
   AuthenticatedAdminRegistrarPartidaRouteImport.update({
-    id: '/_admin/registrar-partida',
+    id: '/registrar-partida',
     path: '/registrar-partida',
-    getParentRoute: () => AuthenticatedRouteRoute,
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/rankings': typeof RankingsRoute
+  '/meu-cadastro': typeof AuthenticatedMeuCadastroRoute
   '/jogadores/$id': typeof JogadoresIdRoute
   '/partidas/$id': typeof PartidasIdRoute
   '/jogadores/': typeof JogadoresIndexRoute
@@ -86,6 +99,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/rankings': typeof RankingsRoute
+  '/meu-cadastro': typeof AuthenticatedMeuCadastroRoute
   '/jogadores/$id': typeof JogadoresIdRoute
   '/partidas/$id': typeof PartidasIdRoute
   '/jogadores': typeof JogadoresIndexRoute
@@ -99,6 +113,8 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/rankings': typeof RankingsRoute
+  '/_authenticated/_admin': typeof AuthenticatedAdminRouteRouteWithChildren
+  '/_authenticated/meu-cadastro': typeof AuthenticatedMeuCadastroRoute
   '/jogadores/$id': typeof JogadoresIdRoute
   '/partidas/$id': typeof PartidasIdRoute
   '/jogadores/': typeof JogadoresIndexRoute
@@ -112,6 +128,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/rankings'
+    | '/meu-cadastro'
     | '/jogadores/$id'
     | '/partidas/$id'
     | '/jogadores/'
@@ -123,6 +140,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/rankings'
+    | '/meu-cadastro'
     | '/jogadores/$id'
     | '/partidas/$id'
     | '/jogadores'
@@ -135,6 +153,8 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/rankings'
+    | '/_authenticated/_admin'
+    | '/_authenticated/meu-cadastro'
     | '/jogadores/$id'
     | '/partidas/$id'
     | '/jogadores/'
@@ -184,6 +204,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RankingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/_admin': {
+      id: '/_authenticated/_admin'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedAdminRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/meu-cadastro': {
+      id: '/_authenticated/meu-cadastro'
+      path: '/meu-cadastro'
+      fullPath: '/meu-cadastro'
+      preLoaderRoute: typeof AuthenticatedMeuCadastroRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/jogadores/': {
       id: '/jogadores/'
       path: '/jogadores'
@@ -217,27 +251,43 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AuthenticatedAdminAdminRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+      parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/_authenticated/_admin/registrar-partida': {
       id: '/_authenticated/_admin/registrar-partida'
       path: '/registrar-partida'
       fullPath: '/registrar-partida'
       preLoaderRoute: typeof AuthenticatedAdminRegistrarPartidaRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+      parentRoute: typeof AuthenticatedAdminRouteRoute
     }
   }
 }
 
-interface AuthenticatedRouteRouteChildren {
+interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminAdminRoute: typeof AuthenticatedAdminAdminRoute
   AuthenticatedAdminRegistrarPartidaRoute: typeof AuthenticatedAdminRegistrarPartidaRoute
 }
 
+const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
+  {
+    AuthenticatedAdminAdminRoute: AuthenticatedAdminAdminRoute,
+    AuthenticatedAdminRegistrarPartidaRoute:
+      AuthenticatedAdminRegistrarPartidaRoute,
+  }
+
+const AuthenticatedAdminRouteRouteWithChildren =
+  AuthenticatedAdminRouteRoute._addFileChildren(
+    AuthenticatedAdminRouteRouteChildren,
+  )
+
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminRouteRoute: typeof AuthenticatedAdminRouteRouteWithChildren
+  AuthenticatedMeuCadastroRoute: typeof AuthenticatedMeuCadastroRoute
+}
+
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
-  AuthenticatedAdminAdminRoute: AuthenticatedAdminAdminRoute,
-  AuthenticatedAdminRegistrarPartidaRoute:
-    AuthenticatedAdminRegistrarPartidaRoute,
+  AuthenticatedAdminRouteRoute: AuthenticatedAdminRouteRouteWithChildren,
+  AuthenticatedMeuCadastroRoute: AuthenticatedMeuCadastroRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
