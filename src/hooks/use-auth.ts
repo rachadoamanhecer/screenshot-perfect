@@ -4,11 +4,12 @@ import { useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 
 export interface AuthState {
+  userId: string | null;
   email: string | null;
   isAdmin: boolean;
 }
 
-export const SIGNED_OUT: AuthState = { email: null, isAdmin: false };
+export const SIGNED_OUT: AuthState = { userId: null, email: null, isAdmin: false };
 
 export const authQuery = queryOptions({
   queryKey: ["auth"],
@@ -18,7 +19,7 @@ export const authQuery = queryOptions({
     if (!user) return SIGNED_OUT;
     // Registra o perfil; a primeira conta a entrar vira administrador.
     const { data: isAdmin } = await supabase.rpc("registrar_acesso");
-    return { email: user.email ?? "", isAdmin: isAdmin === true };
+    return { userId: user.id, email: user.email ?? "", isAdmin: isAdmin === true };
   },
   staleTime: 5 * 60 * 1000,
 });

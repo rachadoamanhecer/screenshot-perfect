@@ -8,7 +8,7 @@ const linkClass =
 const activeProps = { className: "bg-primary text-primary-foreground hover:bg-primary" };
 
 export function SiteHeader() {
-  const { isAdmin } = useAuth();
+  const { isAdmin, email } = useAuth();
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background text-foreground">
@@ -42,9 +42,14 @@ export function SiteHeader() {
           <Link to="/rankings" className={linkClass} activeProps={activeProps}>
             Rankings
           </Link>
-          <Link to="/admin" className={linkClass} activeProps={activeProps}>
-            Administração
+          <Link to="/meu-cadastro" className={linkClass} activeProps={activeProps}>
+            Meu cadastro
           </Link>
+          {(isAdmin || !email) && (
+            <Link to="/admin" className={linkClass} activeProps={activeProps}>
+              Administração
+            </Link>
+          )}
         </nav>
       </div>
     </header>

@@ -4,7 +4,8 @@ import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { JogadorDialog, type JogadorEditavel } from "@/components/jogador-dialog";
+import { JogadorAvatar } from "@/components/jogador-avatar";
+import { JogadorDialog } from "@/components/jogador-dialog";
 import { PageHeader, RouteError, RouteNotFound } from "@/components/route-states";
 import {
   AlertDialog,
@@ -28,9 +29,10 @@ import {
 } from "@/components/ui/table";
 import { useSignOut } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
+import type { JogadorTotais } from "@/lib/racha";
 import { RACHA_KEY, resumoQuery } from "@/lib/racha-queries";
 
-export const Route = createFileRoute("/_authenticated/admin")({
+export const Route = createFileRoute("/_authenticated/_admin/admin")({
   loader: ({ context }) => context.queryClient.ensureQueryData(resumoQuery),
   head: () => ({
     meta: [
@@ -51,7 +53,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
   notFoundComponent: RouteNotFound,
 });
 
-type Dialogo = { tipo: "novo" } | { tipo: "editar"; jogador: JogadorEditavel } | null;
+type Dialogo = { tipo: "novo" } | { tipo: "editar"; jogador: JogadorTotais } | null;
 
 function Admin() {
   const { email } = Route.useRouteContext();
@@ -59,7 +61,7 @@ function Admin() {
   const queryClient = useQueryClient();
   const sair = useSignOut();
   const [dialogo, setDialogo] = useState<Dialogo>(null);
-  const [excluir, setExcluir] = useState<JogadorEditavel | null>(null);
+  const [excluir, setExcluir] = useState<JogadorTotais | null>(null);
 
   const alternarAtivo = useMutation({
     mutationFn: async (v: { id: string; ativo: boolean }) => {
@@ -132,7 +134,12 @@ function Admin() {
             <TableBody>
               {jogadores.map((j) => (
                 <TableRow key={j.id}>
-                  <TableCell className="font-medium">{j.nome}</TableCell>
+                  <TableCell className="font-medium">
+                    <span className="flex items-center gap-2">
+                      <JogadorAvatar nome={j.nome} foto={j.foto_url} className="size-8 text-xs" />
+                      {j.nome}
+                    </span>
+                  </TableCell>
                   <TableCell className="whitespace-nowrap text-muted-foreground">
                     {j.posicao}
                   </TableCell>

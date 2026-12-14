@@ -10,11 +10,19 @@ export const POSICOES = [
 ] as const;
 export type Posicao = (typeof POSICOES)[number];
 
+export const PES = ["Direito", "Esquerdo", "Ambidestro"] as const;
+
 export interface JogadorTotais {
   id: string;
   nome: string;
   posicao: string;
   ativo: boolean;
+  apelido: string | null;
+  numero_camisa: number | null;
+  pe_preferido: string | null;
+  foto_path: string | null;
+  /** Endereco temporario da foto, pronto para exibir. */
+  foto_url: string | null;
   partidas: number;
   gols: number;
   assistencias: number;
@@ -70,6 +78,52 @@ export interface JogadorDetalhe {
 export interface ResumoGeral {
   jogadores: JogadorTotais[];
   totalPartidas: number;
+}
+
+/** O que a pessoa digitou no cadastro de jogador. */
+export interface CadastroValores {
+  nome: string;
+  apelido: string;
+  posicao: string;
+  numero_camisa: string;
+  pe_preferido: string;
+}
+
+export interface CadastroDados {
+  nome: string;
+  apelido: string | null;
+  posicao: string;
+  numero_camisa: number | null;
+  pe_preferido: string | null;
+}
+
+/** Nome e posicao sao obrigatorios; camisa de 0 a 99; o resto e opcional. */
+export function validarCadastro(v: CadastroValores): { dados: CadastroDados } | { erro: string } {
+  const nome = v.nome.trim();
+  if (nome.length < 1 || nome.length > 120) return { erro: "Informe o nome completo." };
+  if (!(POSICOES as readonly string[]).includes(v.posicao)) return { erro: "Selecione a posição." };
+  const apelido = v.apelido.trim();
+  if (apelido.length > 40) return { erro: "O apelido deve ter até 40 letras." };
+  const camisa = v.numero_camisa.trim();
+  if (camisa !== "" && !/^\d{1,2}$/.test(camisa)) {
+    return { erro: "O número da camisa deve ser de 0 a 99." };
+  }
+  return {
+    dados: {
+      nome,
+      apelido: apelido === "" ? null : apelido,
+      posicao: v.posicao,
+      numero_camisa: camisa === "" ? null : Number(camisa),
+      pe_preferido: (PES as readonly string[]).includes(v.pe_preferido) ? v.pe_preferido : null,
+    },
+  };
+}
+
+export function iniciais(nome: string): string {
+  const partes = nome.trim().split(/\s+/).filter(Boolean);
+  const primeira = partes[0]?.[0] ?? "";
+  const ultima = partes.length > 1 ? (partes[partes.length - 1]?.[0] ?? "") : "";
+  return (primeira + ultima).toUpperCase();
 }
 
 export const ehGoleiro = (posicao: string) => posicao === "Goleiro";

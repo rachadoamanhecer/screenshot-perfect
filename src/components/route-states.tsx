@@ -40,17 +40,22 @@ export function RouteNotFound() {
 export function PageHeader({
   titulo,
   descricao,
+  avatar,
   children,
 }: {
   titulo: string;
   descricao?: string;
+  avatar?: React.ReactNode;
   children?: React.ReactNode;
 }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-      <div className="min-w-0">
-        <h1 className="text-4xl font-bold uppercase leading-none">{titulo}</h1>
-        {descricao && <p className="mt-1.5 text-sm text-muted-foreground">{descricao}</p>}
+      <div className="flex min-w-0 items-center gap-4">
+        {avatar}
+        <div className="min-w-0">
+          <h1 className="text-4xl font-bold uppercase leading-none">{titulo}</h1>
+          {descricao && <p className="mt-1.5 text-sm text-muted-foreground">{descricao}</p>}
+        </div>
       </div>
       {children}
     </div>

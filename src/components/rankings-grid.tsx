@@ -20,6 +20,7 @@ export function RankingsGrid({ jogadores }: { jogadores: JogadorTotais[] }) {
           id: j.id,
           nome: j.nome,
           posicao: j.posicao,
+          foto: j.foto_url,
           valor: j.gols,
         }))}
       />
@@ -32,6 +33,7 @@ export function RankingsGrid({ jogadores }: { jogadores: JogadorTotais[] }) {
           id: j.id,
           nome: j.nome,
           posicao: j.posicao,
+          foto: j.foto_url,
           valor: j.assistencias,
         }))}
       />
@@ -44,6 +46,7 @@ export function RankingsGrid({ jogadores }: { jogadores: JogadorTotais[] }) {
           id: j.id,
           nome: j.nome,
           posicao: j.posicao,
+          foto: j.foto_url,
           valor: j.gols_sofridos,
           detalhe: `${j.defesas_dificeis} defesas difíceis · ${j.partidas} ${j.partidas === 1 ? "partida" : "partidas"}`,
         }))}

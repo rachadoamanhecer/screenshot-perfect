@@ -6,6 +6,7 @@ import {
   topArtilheiros,
   topAssistentes,
   topGoleiros,
+  validarCadastro,
   type JogadorTotais,
 } from "@/lib/racha";
 
@@ -14,6 +15,11 @@ function jogador(p: Partial<JogadorTotais> & { nome: string }): JogadorTotais {
     id: p.nome,
     posicao: "Atacante",
     ativo: true,
+    apelido: null,
+    numero_camisa: null,
+    pe_preferido: null,
+    foto_path: null,
+    foto_url: null,
     partidas: 1,
     gols: 0,
     assistencias: 0,
@@ -93,5 +99,23 @@ describe("lancamento de numeros", () => {
     expect(parseKm("4.2")).toBe(4.2);
     expect(parseInteiro("1.5")).toBeNull();
     expect(parseInteiro("3")).toBe(3);
+  });
+});
+
+describe("cadastro do jogador", () => {
+  const base = { nome: "João Silva", apelido: "", posicao: "Atacante", numero_camisa: "", pe_preferido: "" };
+
+  it("exige nome e posicao", () => {
+    expect(validarCadastro({ ...base, nome: "  " })).toHaveProperty("erro");
+    expect(validarCadastro({ ...base, posicao: "" })).toHaveProperty("erro");
+  });
+
+  it("numero da camisa vai de 0 a 99 e e opcional", () => {
+    expect(validarCadastro({ ...base, numero_camisa: "100" })).toHaveProperty("erro");
+    expect(validarCadastro({ ...base, numero_camisa: "-1" })).toHaveProperty("erro");
+    expect(validarCadastro({ ...base, numero_camisa: "10" })).toEqual({
+      dados: { nome: "João Silva", apelido: null, posicao: "Atacante", numero_camisa: 10, pe_preferido: null },
+    });
+    expect(validarCadastro(base)).toHaveProperty("dados.numero_camisa", null);
   });
 });

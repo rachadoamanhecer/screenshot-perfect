@@ -31,8 +31,36 @@ function publicClient() {
 
 type TotaisRow = Database["public"]["Views"]["totais_jogadores"]["Row"];
 
-function mapTotais(r: TotaisRow): JogadorTotais {
+const SEMANA = 60 * 60 * 24 * 7;
+
+/** Enderecos temporarios das fotos (o deposito de fotos nao e publico). */
+async function assinarFotos(
+  supabase: ReturnType<typeof publicClient>,
+  paths: (string | null)[],
+): Promise<Map<string, string>> {
+  const unicos = [...new Set(paths.filter((p): p is string => !!p))];
+  const mapa = new Map<string, string>();
+  if (unicos.length === 0) return mapa;
+  const { data } = await supabase.storage.from("fotos-jogadores").createSignedUrls(unicos, SEMANA);
+  // O navegador precisa do endereco publico do backend, nao do interno do servidor.
+  const interno = (process.env["SUPABASE_URL"] ?? "").replace(/\/+$/, "");
+  const publico = String(import.meta.env["VITE_SUPABASE_URL"] ?? interno).replace(/\/+$/, "");
+  for (const d of data ?? []) {
+    if (!d.path || !d.signedUrl) continue;
+    const url =
+      interno && d.signedUrl.startsWith(interno) ? publico + d.signedUrl.slice(interno.length) : d.signedUrl;
+    mapa.set(d.path, url);
+  }
+  return mapa;
+}
+
+function mapTotais(r: TotaisRow, fotos: Map<string, string>): JogadorTotais {
   return {
+    apelido: r.apelido,
+    numero_camisa: r.numero_camisa,
+    pe_preferido: r.pe_preferido,
+    foto_path: r.foto_path,
+    foto_url: (r.foto_path && fotos.get(r.foto_path)) || null,
     id: r.id ?? "",
     nome: r.nome ?? "",
     posicao: r.posicao ?? "",
@@ -55,7 +83,14 @@ export async function fetchResumo(): Promise<ResumoGeral> {
   ]);
   if (totais.error) throw new Error(totais.error.message);
   if (partidas.error) throw new Error(partidas.error.message);
-  return { jogadores: totais.data.map(mapTotais), totalPartidas: partidas.count ?? 0 };
+  const fotos = await assinarFotos(
+    supabase,
+    totais.data.map((r) => r.foto_path),
+  );
+  return {
+    jogadores: totais.data.map((r) => mapTotais(r, fotos)),
+    totalPartidas: partidas.count ?? 0,
+  };
 }
 
 export async function fetchPartidas(): Promise<PartidaResumo[]> {
@@ -135,8 +170,9 @@ export async function fetchJogador(id: string): Promise<JogadorDetalhe | null> {
   }));
   // Mais recente primeiro.
   historico.sort((a, b) => b.ordem.localeCompare(a.ordem));
+  const fotos = await assinarFotos(supabase, [totais.data.foto_path]);
   return {
-    jogador: mapTotais(totais.data),
+    jogador: mapTotais(totais.data, fotos),
     historico: historico.map(({ ordem: _ordem, ...item }) => item),
   };
 }

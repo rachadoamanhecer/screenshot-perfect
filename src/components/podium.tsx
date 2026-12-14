@@ -1,10 +1,13 @@
 import { Link } from "@tanstack/react-router";
 import type { LucideIcon } from "lucide-react";
 
+import { JogadorAvatar } from "@/components/jogador-avatar";
+
 export interface PodiumEntry {
   id: string;
   nome: string;
   posicao: string;
+  foto: string | null;
   valor: number;
   detalhe?: string | undefined;
 }
@@ -56,6 +59,7 @@ export function Podium({
               >
                 {e ? (
                   <>
+                    <JogadorAvatar nome={e.nome} foto={e.foto} className="mb-1.5 size-14 text-lg" />
                     <Link
                       to="/jogadores/$id"
                       params={{ id: e.id }}

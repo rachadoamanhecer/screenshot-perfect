@@ -32,7 +32,7 @@ import { RACHA_KEY, partidaQuery, resumoQuery } from "@/lib/racha-queries";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export const Route = createFileRoute("/_authenticated/registrar-partida")({
+export const Route = createFileRoute("/_authenticated/_admin/registrar-partida")({
   validateSearch: (s: Record<string, unknown>): { partida?: string } => {
     const p = s["partida"];
     return typeof p === "string" && UUID.test(p) ? { partida: p } : {};

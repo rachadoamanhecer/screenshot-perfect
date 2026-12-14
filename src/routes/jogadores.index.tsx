@@ -1,8 +1,10 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 
+import { JogadorAvatar } from "@/components/jogador-avatar";
 import { PageHeader, RouteError, RouteNotFound } from "@/components/route-states";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -48,7 +50,11 @@ function Jogadores() {
       <PageHeader
         titulo="Jogadores"
         descricao="Toque em um jogador para ver o histórico completo."
-      />
+      >
+        <Button asChild>
+          <Link to="/meu-cadastro">Fazer meu cadastro</Link>
+        </Button>
+      </PageHeader>
       {jogadores.length === 0 ? (
         <p className="rounded-xl border bg-card p-10 text-center text-muted-foreground">
           Nenhum jogador cadastrado ainda.
@@ -71,18 +77,28 @@ function Jogadores() {
               {jogadores.map((j) => (
                 <TableRow key={j.id}>
                   <TableCell className="font-medium">
-                    <Link
-                      to="/jogadores/$id"
-                      params={{ id: j.id }}
-                      className="hover:underline"
-                    >
-                      {j.nome}
-                    </Link>
-                    {!j.ativo && (
-                      <Badge variant="secondary" className="ml-2">
-                        Inativo
-                      </Badge>
-                    )}
+                    <span className="flex items-center gap-3">
+                      <JogadorAvatar nome={j.nome} foto={j.foto_url} className="size-10 text-sm" />
+                      <span className="min-w-0">
+                        <Link
+                          to="/jogadores/$id"
+                          params={{ id: j.id }}
+                          className="hover:underline"
+                        >
+                          {j.nome}
+                        </Link>
+                        {!j.ativo && (
+                          <Badge variant="secondary" className="ml-2">
+                            Inativo
+                          </Badge>
+                        )}
+                        {j.apelido && (
+                          <span className="block text-xs font-normal text-muted-foreground">
+                            “{j.apelido}”
+                          </span>
+                        )}
+                      </span>
+                    </span>
                   </TableCell>
                   <TableCell className="whitespace-nowrap text-muted-foreground">
                     {j.posicao}

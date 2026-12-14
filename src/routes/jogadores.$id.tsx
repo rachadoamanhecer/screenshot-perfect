@@ -3,6 +3,7 @@ import { ClientOnly, Link, createFileRoute } from "@tanstack/react-router";
 import { Flag, Footprints, Goal, Hand, Handshake, ShieldAlert } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
 
+import { JogadorAvatar } from "@/components/jogador-avatar";
 import { PageHeader, RouteError, RouteNotFound } from "@/components/route-states";
 import { StatCard } from "@/components/stat-card";
 import { Badge } from "@/components/ui/badge";
@@ -128,7 +129,27 @@ function PerfilJogador() {
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
-      <PageHeader titulo={jogador.nome}>
+      <PageHeader
+        titulo={jogador.nome}
+        descricao={
+          [
+            jogador.apelido ? `“${jogador.apelido}”` : null,
+            jogador.numero_camisa !== null ? `Camisa ${jogador.numero_camisa}` : null,
+            jogador.pe_preferido ? `Pé preferido: ${jogador.pe_preferido.toLowerCase()}` : null,
+          ]
+            .filter(Boolean)
+            .join(" · ") || "Jogador do Racha do Amanhecer"
+        }
+        avatar={
+          <JogadorAvatar
+            nome={jogador.nome}
+            foto={jogador.foto_url}
+            alt={`Foto de ${jogador.nome}`}
+            prioridade
+            className="size-20 text-2xl sm:size-24"
+          />
+        }
+      >
         <div className="flex items-center gap-2">
           <Badge>{jogador.posicao}</Badge>
           <Badge variant={jogador.ativo ? "outline" : "secondary"}>
