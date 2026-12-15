@@ -8,6 +8,10 @@ import {
   topGoleiros,
   validarCadastro,
   type JogadorTotais,
+  linkWhatsApp,
+  mascararTelefone,
+  parseTelefone,
+  resumoFinanceiro,
 } from "@/lib/racha";
 
 function jogador(p: Partial<JogadorTotais> & { nome: string }): JogadorTotais {
