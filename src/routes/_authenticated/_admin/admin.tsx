@@ -87,7 +87,7 @@ function Admin() {
     onError: (error: { code?: string }) =>
       toast.error(
         error.code === "23503"
-          ? "Este jogador tem partidas registradas. Para preservar o histórico, inative-o."
+          ? "Este jogador tem partidas ou pagamentos registrados. Para preservar o histórico, inative-o."
           : "Não foi possível excluir o jogador.",
       ),
   });
@@ -198,8 +198,8 @@ function Admin() {
           <AlertDialogHeader>
             <AlertDialogTitle>Excluir {excluir?.nome}?</AlertDialogTitle>
             <AlertDialogDescription>
-              Só é possível excluir quem nunca jogou. Jogadores com partidas registradas devem ser
-              inativados para manter o histórico.
+              Só é possível excluir quem nunca jogou e não tem pagamento confirmado. Os demais
+              devem ser inativados para manter o histórico.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

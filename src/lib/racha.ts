@@ -191,3 +191,61 @@ export function formatData(iso: string): string {
 export function somar(jogadores: JogadorTotais[], campo: keyof Lancamento & keyof JogadorTotais) {
   return jogadores.reduce((total, j) => total + Number(j[campo]), 0);
 }
+
+// ---------- Telefone / WhatsApp ----------
+
+function digitosTelefone(texto: string): string {
+  let d = texto.replace(/\D/g, "");
+  // Numero colado com o codigo do pais (+55).
+  if (d.length > 11 && d.startsWith("55")) d = d.slice(2);
+  return d.slice(0, 11);
+}
+
+/** Mascara de celular brasileiro enquanto a pessoa digita: (85) 99999-9999. */
+export function mascararTelefone(texto: string): string {
+  const d = digitosTelefone(texto);
+  if (d.length === 0) return "";
+  if (d.length <= 2) return `(${d}`;
+  if (d.length <= 7) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+  return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+}
+
+export const formatTelefone = mascararTelefone;
+
+/** Celular brasileiro com DDD (11 digitos, comecando por 9). Vazio vale "sem telefone". */
+export function parseTelefone(texto: string): { telefone: string | null } | { erro: string } {
+  if (texto.trim() === "") return { telefone: null };
+  const d = digitosTelefone(texto);
+  if (!/^[1-9]{2}9\d{8}$/.test(d)) {
+    return { erro: "Informe um celular com DDD, como (85) 99999-9999." };
+  }
+  return { telefone: d };
+}
+
+/** Conversa no WhatsApp, no formato internacional brasileiro (+55). */
+export const linkWhatsApp = (telefone: string) => `https://wa.me/55${telefone}`;
+
+// ---------- Financeiro ----------
+
+export const TOTAL_PARCELAS = 10;
+
+export interface Parcela {
+  id: string;
+  numero_parcela: number;
+  ano_referencia: number;
+  pago: boolean;
+  data_pagamento: string | null;
+}
+
+/** Sao sempre 10 parcelas no ano; o que nao esta pago esta pendente. */
+export function resumoFinanceiro(parcelas: { pago: boolean }[]) {
+  const pagas = Math.min(parcelas.filter((p) => p.pago).length, TOTAL_PARCELAS);
+  return {
+    total: TOTAL_PARCELAS,
+    pagas,
+    pendentes: TOTAL_PARCELAS - pagas,
+    percentual: Math.round((pagas / TOTAL_PARCELAS) * 100),
+  };
+}
+
+export const rotuloParcela = (numero: number) => String(numero).padStart(2, "0");

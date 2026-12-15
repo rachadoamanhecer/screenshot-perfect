@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -14,8 +14,12 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { useAuth } from "@/hooks/use-auth";
+import { contatoQuery } from "@/lib/financeiro";
 import { salvarJogador } from "@/lib/jogador-cadastro";
 import {
+  formatTelefone,
+  parseTelefone,
   validarCadastro,
   type CadastroDados,
   type CadastroValores,
@@ -42,8 +46,17 @@ export function JogadorDialog({
   const [foto, setFoto] = useState<File | null>(null);
   const [ativo, setAtivo] = useState(jogador?.ativo ?? true);
 
+  // Telefone atual do jogador; enquanto o administrador nao digita, vale o que esta gravado.
+  const { userId } = useAuth();
+  const contato = useQuery(contatoQuery(jogador?.id ?? "", userId));
+  const [telefoneDigitado, setTelefoneDigitado] = useState<string | null>(null);
+  const telefone = telefoneDigitado ?? formatTelefone(contato.data ?? "");
+  const carregandoTelefone = jogador !== null && contato.isPending;
+  // Se o telefone gravado nao pode ser lido, so grava o que o administrador digitar.
+  const gravarTelefone = jogador === null || telefoneDigitado !== null || contato.isSuccess;
+
   const salvar = useMutation({
-    mutationFn: (dados: CadastroDados) =>
+    mutationFn: ({ dados, telefone }: { dados: CadastroDados; telefone: string | null }) =>
       salvarJogador({
         id: jogador?.id ?? null,
         dados,
@@ -51,6 +64,7 @@ export function JogadorDialog({
         fotoPathAtual: jogador?.foto_path ?? null,
         ativo,
         vincularConta: false,
+        ...(gravarTelefone ? { telefone } : {}),
       }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: RACHA_KEY });
@@ -74,8 +88,10 @@ export function JogadorDialog({
           onSubmit={(e) => {
             e.preventDefault();
             const r = validarCadastro(valores);
+            const t = parseTelefone(telefone);
             if ("erro" in r) toast.error(r.erro);
-            else salvar.mutate(r.dados);
+            else if ("erro" in t) toast.error(t.erro);
+            else salvar.mutate({ dados: r.dados, telefone: t.telefone });
           }}
         >
           <JogadorCampos
@@ -84,6 +100,8 @@ export function JogadorDialog({
             fotoAtual={jogador?.foto_url ?? null}
             foto={foto}
             onFoto={setFoto}
+            telefone={telefone}
+            onTelefone={setTelefoneDigitado}
           />
           <div className="flex items-center justify-between rounded-lg border p-3">
             <Label htmlFor="jogador-ativo">Jogador ativo</Label>
@@ -93,7 +111,7 @@ export function JogadorDialog({
             <Button type="button" variant="outline" onClick={onClose}>
               Cancelar
             </Button>
-            <Button type="submit" disabled={salvar.isPending}>
+            <Button type="submit" disabled={salvar.isPending || carregandoTelefone}>
               {salvar.isPending ? "Salvando..." : "Salvar"}
             </Button>
           </DialogFooter>

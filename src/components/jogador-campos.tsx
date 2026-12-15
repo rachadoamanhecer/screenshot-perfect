@@ -11,7 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { PES, POSICOES, ehGoleiro, type CadastroValores } from "@/lib/racha";
+import { PES, POSICOES, ehGoleiro, mascararTelefone, type CadastroValores } from "@/lib/racha";
 
 const SEM_PE = "nao-informado";
 
@@ -22,12 +22,17 @@ export function JogadorCampos({
   fotoAtual,
   foto,
   onFoto,
+  telefone,
+  onTelefone,
 }: {
   valores: CadastroValores;
   onChange: (valores: CadastroValores) => void;
   fotoAtual: string | null;
   foto: File | null;
   onFoto: (foto: File | null) => void;
+  /** So o administrador recebe o campo de telefone. */
+  telefone?: string;
+  onTelefone?: (telefone: string) => void;
 }) {
   const [previa, setPrevia] = useState<string | null>(null);
   useEffect(() => {
@@ -134,6 +139,24 @@ export function JogadorCampos({
           </Select>
         </div>
       </div>
+
+      {onTelefone && (
+        <div className="grid gap-1.5">
+          <Label htmlFor="jogador-telefone">Telefone / WhatsApp (opcional)</Label>
+          <Input
+            id="jogador-telefone"
+            type="tel"
+            inputMode="tel"
+            autoComplete="off"
+            placeholder="(85) 99999-9999"
+            value={telefone ?? ""}
+            onChange={(e) => onTelefone(mascararTelefone(e.target.value))}
+          />
+          <p className="text-xs text-muted-foreground">
+            Celular com DDD. Só o administrador cadastra ou altera o número.
+          </p>
+        </div>
+      )}
 
       {ehGoleiro(valores.posicao) && (
         <p className="text-xs text-muted-foreground">

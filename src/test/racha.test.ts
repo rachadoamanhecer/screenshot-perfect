@@ -119,3 +119,37 @@ describe("cadastro do jogador", () => {
     expect(validarCadastro(base)).toHaveProperty("dados.numero_camisa", null);
   });
 });
+
+describe("telefone / WhatsApp", () => {
+  it("aceita celular brasileiro com DDD e e opcional", () => {
+    expect(parseTelefone("(85) 99999-1234")).toEqual({ telefone: "85999991234" });
+    expect(parseTelefone("+55 85 99999-1234")).toEqual({ telefone: "85999991234" });
+    expect(parseTelefone("")).toEqual({ telefone: null });
+  });
+
+  it("recusa numero sem DDD ou que nao e celular", () => {
+    expect(parseTelefone("99999-1234")).toHaveProperty("erro");
+    expect(parseTelefone("(85) 3222-1234")).toHaveProperty("erro");
+  });
+
+  it("aplica a mascara enquanto digita", () => {
+    expect(mascararTelefone("85")).toBe("(85");
+    expect(mascararTelefone("859999")).toBe("(85) 9999");
+    expect(mascararTelefone("85999991234")).toBe("(85) 99999-1234");
+  });
+
+  it("gera o link do WhatsApp com +55", () => {
+    expect(linkWhatsApp("85999991234")).toBe("https://wa.me/5585999991234");
+  });
+});
+
+describe("financeiro", () => {
+  it("sao 10 parcelas no ano: 6 pagas deixam 4 pendentes", () => {
+    const parcelas = Array.from({ length: 10 }, (_, i) => ({ pago: i < 6 }));
+    expect(resumoFinanceiro(parcelas)).toEqual({ total: 10, pagas: 6, pendentes: 4, percentual: 60 });
+  });
+
+  it("sem nenhum pagamento, as 10 ficam pendentes", () => {
+    expect(resumoFinanceiro([])).toEqual({ total: 10, pagas: 0, pendentes: 10, percentual: 0 });
+  });
+});

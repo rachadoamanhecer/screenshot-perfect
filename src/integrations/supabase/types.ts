@@ -126,6 +126,92 @@ export type Database = {
         }
         Relationships: []
       }
+      jogadores_contatos: {
+        Row: {
+          created_at: string
+          jogador_id: string
+          telefone_whatsapp: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          jogador_id: string
+          telefone_whatsapp: string
+        }
+        Update: {
+          created_at?: string
+          jogador_id?: string
+          telefone_whatsapp?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "jogadores_contatos_jogador_id_fkey"
+            columns: ["jogador_id"]
+            isOneToOne: true
+            referencedRelation: "jogadores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jogadores_contatos_jogador_id_fkey"
+            columns: ["jogador_id"]
+            isOneToOne: true
+            referencedRelation: "totais_jogadores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pagamentos: {
+        Row: {
+          ano_referencia: number
+          atualizado_por: string | null
+          created_at: string
+          data_pagamento: string | null
+          id: string
+          jogador_id: string
+          numero_parcela: number
+          status_pagamento: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          ano_referencia: number
+          atualizado_por?: string | null
+          created_at?: string
+          data_pagamento?: string | null
+          id?: string
+          jogador_id: string
+          numero_parcela: number
+          status_pagamento?: string
+          updated_at?: string
+        }
+        Update: {
+          ano_referencia?: number
+          atualizado_por?: string | null
+          created_at?: string
+          data_pagamento?: string | null
+          id?: string
+          jogador_id?: string
+          numero_parcela?: number
+          status_pagamento?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pagamentos_jogador_id_fkey"
+            columns: ["jogador_id"]
+            isOneToOne: false
+            referencedRelation: "jogadores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pagamentos_jogador_id_fkey"
+            columns: ["jogador_id"]
+            isOneToOne: false
+            referencedRelation: "totais_jogadores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       partidas: {
         Row: {
           created_at: string
@@ -229,6 +315,10 @@ export type Database = {
       }
     }
     Functions: {
+      abrir_periodo_financeiro: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

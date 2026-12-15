@@ -40,6 +40,8 @@ export async function salvarJogador(opts: {
   ativo?: boolean;
   /** Liga o novo cadastro a conta de quem esta gravando (cadastro feito pelo proprio jogador). */
   vincularConta: boolean;
+  /** So o administrador: numero (so digitos), null para remover; ausente nao mexe no telefone. */
+  telefone?: string | null;
 }): Promise<void> {
   const { data: sessao } = await supabase.auth.getUser();
   const uid = sessao.user?.id;
@@ -61,12 +63,28 @@ export async function salvarJogador(opts: {
     foto_path,
     ...(opts.ativo === undefined ? {} : { ativo: opts.ativo }),
   };
-  const { error } = opts.id
-    ? await supabase.from("jogadores").update(linha).eq("id", opts.id)
-    : await supabase
-        .from("jogadores")
-        .insert({ ...linha, ...(opts.vincularConta ? { user_id: uid } : {}) });
-  if (error) throw error;
+  let jogadorId = opts.id;
+  if (jogadorId) {
+    const { error } = await supabase.from("jogadores").update(linha).eq("id", jogadorId);
+    if (error) throw error;
+  } else {
+    const { data, error } = await supabase
+      .from("jogadores")
+      .insert({ ...linha, ...(opts.vincularConta ? { user_id: uid } : {}) })
+      .select("id")
+      .single();
+    if (error) throw error;
+    jogadorId = data.id;
+  }
+
+  if (opts.telefone !== undefined) {
+    const { error } = opts.telefone
+      ? await supabase
+          .from("jogadores_contatos")
+          .upsert({ jogador_id: jogadorId, telefone_whatsapp: opts.telefone })
+      : await supabase.from("jogadores_contatos").delete().eq("jogador_id", jogadorId);
+    if (error) throw error;
+  }
 
   if (opts.foto && opts.fotoPathAtual) {
     void supabase.storage.from(BUCKET_FOTOS).remove([opts.fotoPathAtual]);

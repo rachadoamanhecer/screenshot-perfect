@@ -3,7 +3,9 @@ import { ClientOnly, Link, createFileRoute } from "@tanstack/react-router";
 import { Flag, Footprints, Goal, Hand, Handshake, ShieldAlert } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
 
+import { FinanceiroJogador } from "@/components/financeiro-jogador";
 import { JogadorAvatar } from "@/components/jogador-avatar";
+import { JogadorContato } from "@/components/jogador-contato";
 import { PageHeader, RouteError, RouteNotFound } from "@/components/route-states";
 import { StatCard } from "@/components/stat-card";
 import { Badge } from "@/components/ui/badge";
@@ -158,6 +160,8 @@ function PerfilJogador() {
         </div>
       </PageHeader>
 
+      <JogadorContato jogadorId={id} nome={jogador.nome} />
+
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatCard rotulo="Total de gols" valor={String(jogador.gols)} icone={Goal} destaque />
         <StatCard
@@ -195,6 +199,8 @@ function PerfilJogador() {
         <span className="text-muted-foreground"> · Partidas disputadas: </span>
         <strong className="tabular-nums">{jogador.partidas}</strong>
       </p>
+
+      <FinanceiroJogador jogadorId={id} />
 
       {historico.length >= 2 && (
         <section className="mt-8">
