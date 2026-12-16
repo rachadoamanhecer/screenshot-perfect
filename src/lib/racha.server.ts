@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { Database } from "@/integrations/supabase/types";
 import type {
   HistoricoItem,
@@ -11,7 +12,9 @@ import type {
   ResumoGeral,
 } from "./racha";
 
-// Leitura publica: cliente com a chave publicavel, sujeito as regras de acesso do banco.
+// Partidas e lancamentos: cliente com a chave publicavel, sujeito as regras de acesso do banco.
+// Dados de jogadores e fotos: a tabela e o deposito nao tem leitura publica, entao o servidor
+// le com a chave de servico e devolve somente as colunas publicas (nunca user_id nem telefone).
 function publicClient() {
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
   return createClient<Database>(process.env["SUPABASE_URL"]!, key, {
@@ -29,26 +32,48 @@ function publicClient() {
   });
 }
 
-type TotaisRow = Database["public"]["Views"]["totais_jogadores"]["Row"];
+type TotaisRow = Pick<
+  Database["public"]["Views"]["totais_jogadores"]["Row"],
+  | "id"
+  | "nome"
+  | "apelido"
+  | "posicao"
+  | "numero_camisa"
+  | "pe_preferido"
+  | "foto_path"
+  | "ativo"
+  | "partidas"
+  | "gols"
+  | "assistencias"
+  | "faltas"
+  | "km_percorridos"
+  | "gols_sofridos"
+  | "defesas_dificeis"
+>;
 
 const SEMANA = 60 * 60 * 24 * 7;
 
+// Colunas publicas do jogador com seus totais.
+const TOTAIS =
+  "id, nome, apelido, posicao, numero_camisa, pe_preferido, foto_path, ativo, partidas, gols, assistencias, faltas, km_percorridos, gols_sofridos, defesas_dificeis";
+
 /** Enderecos temporarios das fotos (o deposito de fotos nao e publico). */
-async function assinarFotos(
-  supabase: ReturnType<typeof publicClient>,
-  paths: (string | null)[],
-): Promise<Map<string, string>> {
+async function assinarFotos(paths: (string | null)[]): Promise<Map<string, string>> {
   const unicos = [...new Set(paths.filter((p): p is string => !!p))];
   const mapa = new Map<string, string>();
   if (unicos.length === 0) return mapa;
-  const { data } = await supabase.storage.from("fotos-jogadores").createSignedUrls(unicos, SEMANA);
+  const { data } = await supabaseAdmin.storage
+    .from("fotos-jogadores")
+    .createSignedUrls(unicos, SEMANA);
   // O navegador precisa do endereco publico do backend, nao do interno do servidor.
   const interno = (process.env["SUPABASE_URL"] ?? "").replace(/\/+$/, "");
   const publico = String(import.meta.env["VITE_SUPABASE_URL"] ?? interno).replace(/\/+$/, "");
   for (const d of data ?? []) {
     if (!d.path || !d.signedUrl) continue;
     const url =
-      interno && d.signedUrl.startsWith(interno) ? publico + d.signedUrl.slice(interno.length) : d.signedUrl;
+      interno && d.signedUrl.startsWith(interno)
+        ? publico + d.signedUrl.slice(interno.length)
+        : d.signedUrl;
     mapa.set(d.path, url);
   }
   return mapa;
@@ -78,15 +103,12 @@ function mapTotais(r: TotaisRow, fotos: Map<string, string>): JogadorTotais {
 export async function fetchResumo(): Promise<ResumoGeral> {
   const supabase = publicClient();
   const [totais, partidas] = await Promise.all([
-    supabase.from("totais_jogadores").select("*").order("nome"),
+    supabaseAdmin.from("totais_jogadores").select(TOTAIS).order("nome"),
     supabase.from("partidas").select("id", { count: "exact", head: true }),
   ]);
   if (totais.error) throw new Error(totais.error.message);
   if (partidas.error) throw new Error(partidas.error.message);
-  const fotos = await assinarFotos(
-    supabase,
-    totais.data.map((r) => r.foto_path),
-  );
+  const fotos = await assinarFotos(totais.data.map((r) => r.foto_path));
   return {
     jogadores: totais.data.map((r) => mapTotais(r, fotos)),
     totalPartidas: partidas.count ?? 0,
@@ -114,7 +136,7 @@ export async function fetchPartida(id: string): Promise<PartidaDetalhe | null> {
   const supabase = publicClient();
   const [partida, stats] = await Promise.all([
     supabase.from("partidas").select("id, data_partida, descricao").eq("id", id).maybeSingle(),
-    supabase
+    supabaseAdmin
       .from("estatisticas_partida")
       .select(
         "jogador_id, gols, assistencias, faltas, km_percorridos, gols_sofridos, defesas_dificeis, jogadores(nome, posicao, ativo)",
@@ -144,7 +166,7 @@ export async function fetchPartida(id: string): Promise<PartidaDetalhe | null> {
 export async function fetchJogador(id: string): Promise<JogadorDetalhe | null> {
   const supabase = publicClient();
   const [totais, stats] = await Promise.all([
-    supabase.from("totais_jogadores").select("*").eq("id", id).maybeSingle(),
+    supabaseAdmin.from("totais_jogadores").select(TOTAIS).eq("id", id).maybeSingle(),
     supabase
       .from("estatisticas_partida")
       .select(
@@ -170,7 +192,7 @@ export async function fetchJogador(id: string): Promise<JogadorDetalhe | null> {
   }));
   // Mais recente primeiro.
   historico.sort((a, b) => b.ordem.localeCompare(a.ordem));
-  const fotos = await assinarFotos(supabase, [totais.data.foto_path]);
+  const fotos = await assinarFotos([totais.data.foto_path]);
   return {
     jogador: mapTotais(totais.data, fotos),
     historico: historico.map(({ ordem: _ordem, ...item }) => item),
